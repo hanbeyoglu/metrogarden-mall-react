@@ -18,6 +18,7 @@ import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
 import 'swiper/css/effect-fade'
 import { useAnalyticsView } from '@/hooks/useAnalyticsView'
+import { RichTextContent } from '@/components/shared/RichTextContent'
 
 export function EventDetailPage() {
   const { t, i18n } = useTranslation()
@@ -51,6 +52,7 @@ export function EventDetailPage() {
   })()
 
   const gallery = event.gallery ?? []
+  const eventDescription = event.description?.trim() || event.short_description?.trim()
   const heroImages = [...new Set([event.hero_image, ...gallery, event.image].filter((image): image is string => Boolean(image)))]
   const categoryLabel = event.category ? (EVENT_CATEGORIES[event.category] ?? '') : ''
 
@@ -203,10 +205,8 @@ export function EventDetailPage() {
                 <h2 className="mb-6 font-display text-2xl font-light text-carbon lg:text-3xl">
                   {event.title}
                 </h2>
-                {event.description && (
-                  <p className="font-sans text-[15px] leading-[1.85] text-graphite">
-                    {event.description}
-                  </p>
+                {eventDescription && (
+                  <RichTextContent content={eventDescription} className="font-sans text-[15px] leading-[1.85] text-graphite" />
                 )}
               </motion.div>
 

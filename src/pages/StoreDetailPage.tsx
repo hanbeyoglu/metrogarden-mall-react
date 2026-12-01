@@ -12,6 +12,7 @@ import { ROUTES } from '@/lib/constants'
 import { formatCategory, formatFloor } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { StoreGallery } from '@/components/stores/StoreGallery'
+import { RichTextContent } from '@/components/shared/RichTextContent'
 import { RelatedStores } from '@/components/stores/RelatedStores'
 import { useAnalyticsView } from '@/hooks/useAnalyticsView'
 
@@ -53,7 +54,7 @@ export function StoreDetailPage() {
   useMeta({
     title: store?.name,
     description: store?.description?.slice(0, 160),
-    ogImage: store?.cover_image,
+    ogImage: store?.hero_image ?? store?.cover_image,
   })
 
   /* Redirect if store not found */
@@ -75,6 +76,7 @@ export function StoreDetailPage() {
   const initialBg = CATEGORY_INITIAL_BG[store.category] ?? 'bg-carbon'
   const badgeStyle = CATEGORY_BADGE[store.category] ?? 'bg-fog text-graphite'
   const gallery = store.images ?? []
+  const heroImage = store.hero_image ?? store.cover_image
 
   return (
     <>
@@ -82,9 +84,9 @@ export function StoreDetailPage() {
       <section className="relative min-h-[55vh] overflow-hidden bg-obsidian" aria-label={store.name}>
         {/* Background */}
         <div className="absolute inset-0">
-          {store.cover_image ? (
+          {heroImage ? (
             <img
-              src={store.cover_image}
+              src={heroImage}
               alt={store.name}
               className="img-cover"
               loading="eager"
@@ -203,9 +205,7 @@ export function StoreDetailPage() {
                   {t('pages.stores.detail.aboutTitle', { name: store.name })}
                 </h2>
                 {store.description && (
-                  <p className="font-sans text-[15px] leading-[1.85] text-graphite">
-                    {store.description}
-                  </p>
+                  <RichTextContent content={store.description} className="font-sans text-[15px] leading-[1.85] text-graphite" />
                 )}
               </motion.div>
             </div>

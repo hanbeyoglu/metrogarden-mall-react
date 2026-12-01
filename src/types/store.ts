@@ -33,7 +33,9 @@ export interface Store {
   slug: string
   name: string
   logo?: string
+  /** Card thumbnail and detail hero image are separate CMS fields. */
   cover_image?: string
+  hero_image?: string
   images?: string[]
   category: StoreCategory
   category_label?: string

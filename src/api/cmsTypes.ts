@@ -9,7 +9,7 @@ export interface CmsEnvelope<T> {
 export interface CmsMedia {
   id: string
   url: string
-  alt: string | null
+  alt?: string | null
   caption?: string | null
 }
 
@@ -81,6 +81,11 @@ export interface CmsStore {
   id: string
   name: string
   description: string | null
+  /** Public card thumbnail and detail hero media. */
+  listCover?: CmsMedia | null
+  detailCover?: CmsMedia | null
+  /** Legacy media fields retained while older CMS deployments roll forward. */
+  cover?: CmsMedia | null
   floor: { id: string; name: string; label: string } | null
   phone: string | null
   email: string | null
@@ -105,7 +110,11 @@ export interface CmsCampaign {
   title: string
   shortDescription: string | null
   description: string | null
-  image: CmsMedia | null
+  listCover?: CmsMedia | null
+  detailCover?: CmsMedia | null
+  /** Legacy list image field. */
+  image?: CmsMedia | null
+  coverMedia?: CmsMedia | null
   campaignStartAt: string | null
   campaignEndAt: string | null
   terms: string | null
@@ -121,7 +130,14 @@ export interface CmsEvent {
   title: string
   shortDescription: string | null
   description: string | null
-  image: CmsMedia | null
+  /** Some public API versions expose rich body content under one of these names. */
+  descriptionHtml?: string | null
+  contentHtml?: string | null
+  /** Use listCover on cards and detailCover on the detail hero. */
+  listCover?: CmsMedia | null
+  detailCover?: CmsMedia | null
+  /** Legacy media fields retained during API rollout. */
+  image?: CmsMedia | null
   coverMedia?: CmsMedia | null
   /** Optional event gallery/slider images returned by the public event API. */
   sliders?: CmsEventSlide[] | null

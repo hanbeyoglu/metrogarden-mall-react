@@ -135,6 +135,8 @@ export function mapMall(config: CmsSiteConfig): Mall {
 
 export function mapStore(item: CmsStore): Store {
   const logo = item.logo ?? item.globalStore.logo
+  const listCover = item.listCover ?? item.cover
+  const detailCover = item.detailCover ?? item.cover
   const socialLinks = Object.fromEntries(item.globalStore.socialLinks.map(({ platform, url }) => [platform.toLowerCase(), url]))
   return {
     id: item.id,
@@ -142,7 +144,8 @@ export function mapStore(item: CmsStore): Store {
     slug: item.globalStore.slug,
     name: item.name || item.globalStore.name,
     logo: mediaUrl(logo) || undefined,
-    cover_image: mediaUrl(logo) || undefined,
+    cover_image: mediaUrl(listCover) || mediaUrl(detailCover) || mediaUrl(logo) || undefined,
+    hero_image: mediaUrl(detailCover) || mediaUrl(listCover) || mediaUrl(logo) || undefined,
     category: item.category?.slug ?? '',
     category_label: item.category?.name || undefined,
     floor: item.floor?.id ?? item.floor?.name ?? '',
@@ -169,12 +172,15 @@ function campaignStatus(start?: string | null, end?: string | null): Campaign['s
 }
 
 export function mapCampaign(item: CmsCampaign): Campaign {
+  const listCover = item.listCover ?? item.image ?? item.coverMedia
+  const detailCover = item.detailCover ?? item.coverMedia ?? item.listCover ?? item.image
   return {
     id: item.id,
     analytics_id: item.id,
     slug: item.slug,
     title: item.title,
-    image: mediaUrl(item.image),
+    image: mediaUrl(listCover),
+    hero_image: mediaUrl(detailCover) || undefined,
     short_description: item.shortDescription ?? undefined,
     description: item.description ?? undefined,
     terms: item.terms ?? undefined,
@@ -202,16 +208,18 @@ export function mapEvent(item: CmsEvent): Event {
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
     .map((slide) => slide.url || mediaUrl(slide.image ?? slide.media ?? slide.coverMedia ?? slide.desktopMedia ?? slide.mobileMedia))
     .filter(Boolean)
-  const image = mediaUrl(item.image ?? item.coverMedia) || gallery[0] || ''
+  const listCover = mediaUrl(item.listCover ?? item.image ?? item.coverMedia)
+  const detailCover = mediaUrl(item.detailCover ?? item.coverMedia ?? item.listCover ?? item.image)
+  const image = listCover || gallery[0] || ''
   return {
     id: item.id,
     analytics_id: item.id,
     slug: item.slug,
     title: item.title,
     image,
-    hero_image: mediaUrl(item.coverMedia) || gallery[0] || image || undefined,
+    hero_image: detailCover || gallery[0] || image || undefined,
     gallery,
-    description: item.description ?? undefined,
+    description: item.description?.trim() || item.descriptionHtml?.trim() || item.contentHtml?.trim() || item.shortDescription?.trim() || undefined,
     short_description: item.shortDescription ?? undefined,
     date: startsAt.slice(0, 10),
     time: Number.isNaN(date.getTime()) ? undefined : date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
